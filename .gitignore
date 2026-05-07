@@ -1,0 +1,13 @@
+# PHP
+vendor/
+composer.lock
+
+# Logs
+storage/logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
