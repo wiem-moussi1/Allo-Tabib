@@ -9,19 +9,27 @@ function togglePassword(fieldId) {
 function selectRole(btn, role) {
     document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('roleInput').value = role;
 
-    const patientFields = document.getElementById('patient-fields');
-    const doctorFields  = document.getElementById('doctor-fields');
-    if (!patientFields || !doctorFields) return;
+    const roleInput = document.getElementById('roleInput');
+    if (roleInput) roleInput.value = role;
 
-    if (role === 'Patient') {
-        patientFields.style.display = '';
-        doctorFields.style.display  = 'none';
-    } else {
-        patientFields.style.display = 'none';
-        doctorFields.style.display  = '';
+    // Register page (IDs avec tirets)
+    const patientFieldsDash = document.getElementById('patient-fields');
+    const doctorFieldsDash  = document.getElementById('doctor-fields');
+    if (patientFieldsDash && doctorFieldsDash) {
+        patientFieldsDash.style.display = role === 'Patient' ? '' : 'none';
+        doctorFieldsDash.style.display  = role === 'Doctor'  ? '' : 'none';
     }
+
+    // Admin modal (IDs camelCase)
+    const patientFieldsCamel = document.getElementById('patientFields');
+    const doctorFieldsCamel  = document.getElementById('doctorFields');
+    if (patientFieldsCamel) patientFieldsCamel.classList.toggle('hidden', role !== 'Patient');
+    if (doctorFieldsCamel)  doctorFieldsCamel.classList.toggle('hidden',  role !== 'Doctor');
+
+    // required dynamique sur spécialité
+    const speciality = document.getElementById('speciality');
+    if (speciality) speciality.required = (role === 'Doctor');
 }
 
 // Navbar scroll effect

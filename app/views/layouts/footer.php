@@ -1,3 +1,4 @@
+<?php if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'Admin'): ?>
 <footer class="footer">
     <div class="footer-inner">
         <div class="footer-brand">
@@ -22,6 +23,7 @@
         <p>&copy; <?= date('Y') ?> AlloTabib — Tous droits réservés.</p>
     </div>
 </footer>
+<?php endif; ?>
 
 <script src="<?= URLROOT ?>/js/app.js"></script>
 </body>

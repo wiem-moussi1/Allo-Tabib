@@ -11,11 +11,7 @@
                 <li>🔔 Recevez des rappels automatiques</li>
                 <li>💬 Communiquez avec votre médecin</li>
             </ul>
-            <div class="auth-demo">
-                <p><strong>Identifiants de test :</strong></p>
-                <p>Patient: patient@test.com / password</p>
-                <p>Médecin: doctor1@test.com / password</p>
-            </div>
+            
         </div>
     </div>
 

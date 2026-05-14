@@ -10,17 +10,18 @@ class Doctor extends Model
 
     public function getAllWithDetails()
     {
-        $sql = "SELECT d.*, u.firstName, u.lastName, u.email, 
+        $sql = "SELECT d.*, u.firstName, u.lastName, u.email,
                 COUNT(DISTINCT r.id) as reviewCount,
                 AVG(r.rating) as averageRating,
                 GROUP_CONCAT(r.comment SEPARATOR '|||') as reviews
                 FROM {$this->table} d
                 INNER JOIN users u ON d.user_id = u.id
-                LEFT JOIN appointments a ON a.doctor_id = d.id
-                LEFT JOIN reviews r ON r.appointment_id = a.id
+                LEFT JOIN reviews r ON r.appointment_id IN (
+                    SELECT a.id FROM appointments a WHERE a.doctor_id = d.id
+                )
                 GROUP BY d.id
                 ORDER BY d.id";
-        
+
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

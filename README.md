@@ -53,9 +53,10 @@ Le projet est organisé selon le modèle MVC (Model-View-Controller) en PHP avec
 
 
 
+admin@alloTabib.com
+Admin1234
 
-
-
+mdp comptes : password123
 
 
 ## 📁 Schéma de la structure des dossiers et fichiers
@@ -103,9 +104,8 @@ Allo-Tabib/
 │   └── Database.php
 ├── database/
 │   ├── migrations/
-│   │   └── create_tables.sql
-│   └── seeds/
-│       └── seed_data.sql
+│      └── create_tables.sql
+│   
 ├── public/
 │   ├── index.php
 │   ├── css/
@@ -113,8 +113,6 @@ Allo-Tabib/
 │   ├── js/
 │   │   └── app.js
 │   └── images/
-├── storage/
-│   └── logs/
 └── README.md
 ```
 

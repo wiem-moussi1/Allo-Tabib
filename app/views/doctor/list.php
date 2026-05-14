@@ -2,7 +2,6 @@
     <h1 class="page-title">Nos Médecins</h1>
     <p class="page-subtitle">Trouvez le médecin spécialiste qui vous convient</p>
 
-    <!-- Barre de recherche et filtres -->
     <div class="search-filter-section">
         <form class="search-form" id="filterForm">
             <div class="search-box">
@@ -30,7 +29,6 @@
 
     <div class="doctors-grid" id="doctorsGrid">
         <?php 
-        // Exemple statique pour voir le design
         $exampleDoctors = [
             [
                 'id' => 999,
@@ -43,361 +41,156 @@
                 'reviews' => 'Excellent médecin|||Très professionnel'
             ]
         ];
-        
         $displayDoctors = !empty($doctors) ? $doctors : $exampleDoctors;
         ?>
         
         <?php if (!empty($displayDoctors)): ?>
             <?php foreach ($displayDoctors as $doctor): ?>
-                <div class="doctor-card" data-specialty="<?= htmlspecialchars($doctor['speciality'] ?? '') ?>" data-rating="<?= round($doctor['averageRating'] ?? 0) ?>">
-                    <div class="doctor-header">
-                        <div class="doctor-avatar">
-                            <?= strtoupper(substr($doctor['firstName'], 0, 1) . substr($doctor['lastName'], 0, 1)) ?>
-                        </div>
-                        <div class="doctor-info-header">
-                            <h3 class="doctor-name">
-                                Dr. <?= htmlspecialchars($doctor['firstName']) ?> <?= htmlspecialchars($doctor['lastName']) ?>
-                            </h3>
-                            <p class="doctor-specialty"><?= htmlspecialchars($doctor['speciality'] ?? 'Médecin généraliste') ?></p>
-                        </div>
+            <?php
+                $avgRating   = round($doctor['averageRating'] ?? 0, 1);
+                $reviewCount = $doctor['reviewCount'] ?? 0;
+                $reviewsList = !empty($doctor['reviews']) ? array_filter(explode('|||', $doctor['reviews'])) : [];
+            ?>
+            <div class="doctor-card" data-specialty="<?= htmlspecialchars($doctor['speciality'] ?? '') ?>" data-rating="<?= $avgRating > 0 ? floor($avgRating) : 0 ?>">
+                <div class="doctor-header">
+                    <div class="doctor-avatar">
+                        <?= strtoupper(substr($doctor['firstName'], 0, 1) . substr($doctor['lastName'], 0, 1)) ?>
                     </div>
-
-                    <p class="doctor-description">
-                        Médecin qualifié avec une expérience en <?= htmlspecialchars($doctor['speciality'] ?? 'médecine générale') ?>. 
-                        Dédié à fournir des soins de qualité à ses patients.
-                    </p>
-
-                    <div class="doctor-address">
-                        <span class="icon-location">📍</span>
-                        <p><?= htmlspecialchars($doctor['address'] ?? '123 Rue de la Santé, Tunis') ?></p>
+                    <div class="doctor-info-header">
+                        <h3 class="doctor-name">
+                            Dr. <?= htmlspecialchars($doctor['firstName']) ?> <?= htmlspecialchars($doctor['lastName']) ?>
+                        </h3>
+                        <p class="doctor-specialty"><?= htmlspecialchars($doctor['speciality'] ?? 'Médecin généraliste') ?></p>
                     </div>
-
-                    <div class="doctor-rating">
-                        <div class="stars">
-                            <?php 
-                            $rating = round($doctor['averageRating'] ?? 4.5);
-                            for ($i = 1; $i <= 5; $i++) {
-                                echo $i <= $rating ? '⭐' : '☆';
-                            }
-                            ?>
-                        </div>
-                        <span class="rating-text">
-                            <?= number_format($doctor['averageRating'] ?? 4.5, 1) ?> (<?= $doctor['reviewCount'] ?? 0 ?> avis)
-                        </span>
-                    </div>
-
-                    <?php if ($doctor['reviewCount'] > 0): ?>
-                        <div class="doctor-reviews">
-                            <h4>Derniers avis</h4>
-                            <div class="reviews-preview">
-                                <?php 
-                                $reviewsList = explode('|||', $doctor['reviews']);
-                                foreach (array_slice($reviewsList, 0, 2) as $review): 
-                                    if (!empty($review)):
-                                ?>
-                                    <p class="review-item">💬 <?= htmlspecialchars(substr($review, 0, 60)) ?>...</p>
-                                <?php 
-                                    endif;
-                                endforeach; 
-                                ?>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-
-                    <a href="<?= URLROOT ?>/?url=doctor/availabilities/<?= $doctor['id'] ?>" class="btn-availability">
-                        Voir disponibilités
-                    </a>
                 </div>
+
+                <div class="doctor-address">
+                    <span class="icon-location">📍</span>
+                    <p><?= htmlspecialchars($doctor['address'] ?? 'Tunis') ?></p>
+                </div>
+
+                <!-- Rating summary -->
+                <div class="doctor-rating-block">
+                    <div class="doctor-rating">
+                        <div class="stars-display">
+                            <?php for ($i = 1; $i <= 5; $i++): ?>
+                                <span class="<?= $i <= round($avgRating) ? 'star-filled' : 'star-empty' ?>">★</span>
+                            <?php endfor; ?>
+                        </div>
+                        <span class="rating-score"><?= $avgRating > 0 ? number_format($avgRating, 1) : '—' ?></span>
+                        <span class="rating-count">(<?= $reviewCount ?> avis)</span>
+                    </div>
+
+                    <?php if ($reviewCount > 0): ?>
+                    <!-- Rating bar distribution -->
+                    <div class="rating-mini-bars">
+                        <?php
+                        // Compter par étoile depuis les reviews encodées (approximation visuelle)
+                        // On utilise reviewCount pour les barres proportionnelles
+                        $starCounts = [5=>0,4=>0,3=>0,2=>0,1=>0];
+                        // Si les données de distribution ne sont pas disponibles, on affiche juste les avis
+                        ?>
+                    </div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Reviews section -->
+                <?php if (!empty($reviewsList)): ?>
+                <div class="doctor-reviews-section">
+                    <div class="reviews-section-header">
+                        <span class="reviews-label">💬 Avis patients</span>
+                        <span class="reviews-toggle" onclick="toggleReviews(this)" data-open="false">Voir tout ▾</span>
+                    </div>
+                    <div class="reviews-preview-list" style="display:none;">
+                        <?php foreach (array_slice($reviewsList, 0, 5) as $review): ?>
+                            <?php if (!empty(trim($review))): ?>
+                            <div class="review-preview-item">
+                                <div class="rpi-avatar"><?= strtoupper(substr($review, 0, 1)) ?></div>
+                                <p class="rpi-text"><?= htmlspecialchars(trim($review)) ?></p>
+                            </div>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                        <?php if (count($reviewsList) > 5): ?>
+                            <p class="reviews-more-note">+ <?= count($reviewsList) - 5 ?> autre(s) avis</p>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <?php else: ?>
+                <p class="no-reviews-yet">Aucun avis pour le moment.</p>
+                <?php endif; ?>
+
+                <a href="<?= URLROOT ?>/?url=doctor/availabilities/<?= $doctor['id'] ?>" class="btn-availability">
+                    Voir disponibilités
+                </a>
+            </div>
             <?php endforeach; ?>
         <?php else: ?>
-            <div class="no-doctors">
-                <p>Aucun médecin disponible pour le moment.</p>
-            </div>
+            <div class="no-doctors"><p>Aucun médecin disponible pour le moment.</p></div>
         <?php endif; ?>
     </div>
 </div>
 
 <style>
-.doctors-container {
-    max-width: 1200px;
-    margin: 3rem auto;
-    padding: 0 2rem;
-}
+.doctor-rating-block { margin: .8rem 0; }
+.doctor-rating { display: flex; align-items: center; gap: .5rem; }
+.stars-display { font-size: 1.1rem; }
+.star-filled { color: #e8a440; }
+.star-empty  { color: #d1cfc9; }
+.rating-score { font-size: 1.1rem; font-weight: 700; color: var(--navy); }
+.rating-count { font-size: .85rem; color: var(--gray); }
 
-.page-title {
-    font-family: var(--font-display);
-    font-size: 2.2rem;
-    color: var(--navy);
-    margin-bottom: .5rem;
-    text-align: center;
+.doctor-reviews-section { margin: .8rem 0; border-top: 1px solid #f0eeea; padding-top: .8rem; }
+.reviews-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+.reviews-label { font-size: .85rem; font-weight: 600; color: var(--navy); }
+.reviews-toggle {
+    font-size: .78rem; color: var(--teal); cursor: pointer;
+    font-weight: 600; user-select: none; transition: color .2s;
 }
+.reviews-toggle:hover { color: var(--teal-lt); }
 
-.page-subtitle {
-    text-align: center;
-    color: var(--gray);
-    font-size: 1rem;
-    margin-bottom: 2rem;
+.reviews-preview-list { display: flex; flex-direction: column; gap: .6rem; margin-top: .4rem; }
+
+.review-preview-item {
+    display: flex; align-items: flex-start; gap: .7rem;
+    background: var(--cream); border-radius: 10px;
+    padding: .65rem .8rem; border: 1px solid #e8e6e0;
 }
-
-/* ── Barre de Recherche et Filtres ─────────────────────── */
-.search-filter-section {
-    background: white;
-    padding: 2rem;
-    border-radius: var(--radius);
-    margin-bottom: 2rem;
-    box-shadow: var(--shadow-sm);
-}
-
-.search-form {
-    display: flex;
-    gap: 1.2rem;
-    flex-wrap: wrap;
-    align-items: flex-end;
-}
-
-.search-box {
-    flex: 1;
-    min-width: 250px;
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.search-input {
-    width: 100%;
-    padding: .8rem 1rem .8rem 2.5rem;
-    border: 2px solid #e8e6e0;
-    border-radius: 8px;
-    font-size: 1rem;
-    transition: border-color .2s;
-}
-
-.search-input:focus {
-    outline: none;
-    border-color: var(--teal);
-}
-
-.search-icon {
-    position: absolute;
-    left: .8rem;
-    font-size: 1.2rem;
-    pointer-events: none;
-}
-
-.filter-group {
-    display: flex;
-    gap: .8rem;
-    flex-wrap: wrap;
-}
-
-.filter-select {
-    padding: .8rem 1rem;
-    border: 2px solid #e8e6e0;
-    border-radius: 8px;
-    font-size: .95rem;
-    cursor: pointer;
-    transition: border-color .2s;
-    background: white;
-    color: var(--navy);
-}
-
-.filter-select:focus {
-    outline: none;
-    border-color: var(--teal);
-}
-
-.btn-reset-filters {
-    padding: .8rem 1.2rem;
-    background: #f0eeea;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    transition: background .2s;
-    color: var(--gray);
-}
-
-.btn-reset-filters:hover {
-    background: #e8e6e0;
-}
-
-.doctors-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 2rem;
-}
-
-.doctor-card {
-    background: var(--white);
-    border-radius: var(--radius);
-    padding: 1.5rem;
-    box-shadow: var(--shadow-sm);
-    transition: all .3s ease;
-    border: 1px solid #f0eeea;
-}
-
-.doctor-card:hover {
-    box-shadow: 0 12px 40px rgba(13, 33, 54, 0.15);
-    transform: translateY(-4px);
-}
-
-.doctor-header {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 1.2rem;
-    align-items: flex-start;
-}
-
-.doctor-avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
+.rpi-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
     background: linear-gradient(135deg, var(--teal), var(--teal-lt));
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 1.2rem;
-    flex-shrink: 0;
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; font-weight: 700; flex-shrink: 0;
 }
-
-.doctor-info-header {
-    flex: 1;
-}
-
-.doctor-name {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    color: var(--navy);
-    margin: 0;
-    margin-bottom: .3rem;
-}
-
-.doctor-specialty {
-    color: var(--teal);
-    font-size: .85rem;
-    margin: 0;
-    font-weight: 600;
-}
-
-.doctor-description {
-    color: var(--gray);
-    font-size: .9rem;
-    line-height: 1.5;
-    margin-bottom: 1rem;
-}
-
-.doctor-address {
-    display: flex;
-    gap: .5rem;
-    margin-bottom: 1rem;
-    font-size: .9rem;
-    color: var(--gray);
-}
-
-.doctor-address p {
-    margin: 0;
-}
-
-.icon-location {
-    font-size: 1rem;
-}
-
-.doctor-rating {
-    display: flex;
-    align-items: center;
-    gap: .8rem;
-    margin-bottom: 1rem;
-}
-
-.stars {
-    font-size: 1rem;
-    letter-spacing: .2rem;
-}
-
-.rating-text {
-    font-size: .85rem;
-    color: var(--gray);
-}
-
-.doctor-reviews {
-    background: #fafaf8;
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 1rem;
-}
-
-.doctor-reviews h4 {
-    margin: 0 0 .6rem 0;
-    font-size: .9rem;
-    color: var(--navy);
-}
-
-.review-item {
-    margin: .4rem 0;
-    font-size: .8rem;
-    color: var(--gray);
-    line-height: 1.4;
-}
-
-.btn-availability {
-    display: block;
-    width: 100%;
-    padding: .8rem;
-    background: var(--teal);
-    color: white;
-    text-align: center;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all .2s;
-    font-size: .9rem;
-}
-
-.btn-availability:hover {
-    background: var(--teal-lt);
-    transform: translateY(-2px);
-}
-
-.no-doctors {
-    text-align: center;
-    padding: 3rem;
-    color: var(--gray);
-}
+.rpi-text { font-size: .85rem; color: var(--navy); margin: 0; line-height: 1.45; }
+.reviews-more-note { font-size: .8rem; color: var(--gray); text-align: center; margin: .3rem 0 0; }
+.no-reviews-yet { font-size: .85rem; color: var(--gray); margin: .5rem 0; font-style: italic; }
 </style>
 
 <script>
+function toggleReviews(btn) {
+    const isOpen = btn.dataset.open === 'true';
+    const list = btn.closest('.doctor-reviews-section').querySelector('.reviews-preview-list');
+    if (isOpen) {
+        list.style.display = 'none';
+        btn.textContent = 'Voir tout ▾';
+        btn.dataset.open = 'false';
+    } else {
+        list.style.display = 'flex';
+        btn.textContent = 'Réduire ▴';
+        btn.dataset.open = 'true';
+    }
+}
+
 function filterDoctors() {
     const searchTerm = document.getElementById('searchDoctor').value.toLowerCase();
-    const specialtyFilter = document.getElementById('specialtyFilter').value;
+    const specialtyFilter = document.getElementById('specialtyFilter').value.trim().toLowerCase();
     const ratingFilter = document.getElementById('ratingFilter').value;
-    const cards = document.querySelectorAll('.doctor-card');
-    
-    cards.forEach(card => {
+    document.querySelectorAll('.doctor-card').forEach(card => {
         let show = true;
-        
-        // Filtre par nom/spécialité
-        if (searchTerm) {
-            const text = card.textContent.toLowerCase();
-            if (!text.includes(searchTerm)) {
-                show = false;
-            }
-        }
-        
-        // Filtre par spécialité
-        if (specialtyFilter && card.dataset.specialty !== specialtyFilter) {
-            show = false;
-        }
-        
-        // Filtre par rating
-        if (ratingFilter) {
-            const rating = parseInt(card.dataset.rating);
-            if (rating < parseInt(ratingFilter)) {
-                show = false;
-            }
-        }
-        
+        const cardSpecialty = (card.dataset.specialty || '').trim().toLowerCase();
+        if (searchTerm && !card.textContent.toLowerCase().includes(searchTerm)) show = false;
+        if (specialtyFilter && cardSpecialty !== specialtyFilter) show = false;
+        if (ratingFilter && parseInt(card.dataset.rating) < parseInt(ratingFilter)) show = false;
         card.style.display = show ? 'block' : 'none';
     });
 }
@@ -409,7 +202,6 @@ function resetFilters() {
     filterDoctors();
 }
 
-// Ajouter les event listeners
 document.getElementById('searchDoctor').addEventListener('keyup', filterDoctors);
 document.getElementById('specialtyFilter').addEventListener('change', filterDoctors);
 document.getElementById('ratingFilter').addEventListener('change', filterDoctors);

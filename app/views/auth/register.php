@@ -113,8 +113,13 @@
                         <label for="speciality">Spécialité <span class="req">*</span></label>
                         <div class="input-wrapper">
                             <span class="input-icon">🏥</span>
-                            <input type="text" id="speciality" name="speciality" placeholder="Ex: Cardiologie"
-                                   value="<?= htmlspecialchars($_POST['speciality'] ?? '') ?>">
+                            <select id="speciality" name="speciality" required>
+                                <option value="">Sélectionnez une spécialité</option>
+                                <option value="Cardiologue" <?= (isset($_POST['speciality']) && $_POST['speciality'] === 'Cardiologue') ? 'selected' : '' ?>>Cardiologue</option>
+                                <option value="Dermatologue" <?= (isset($_POST['speciality']) && $_POST['speciality'] === 'Dermatologue') ? 'selected' : '' ?>>Dermatologue</option>
+                                <option value="Neurologue" <?= (isset($_POST['speciality']) && $_POST['speciality'] === 'Neurologue') ? 'selected' : '' ?>>Neurologue</option>
+                                <option value="Généraliste" <?= (isset($_POST['speciality']) && $_POST['speciality'] === 'Généraliste') ? 'selected' : '' ?>>Généraliste</option>
+                            </select>
                         </div>
                     </div>
                     <div class="form-row">
