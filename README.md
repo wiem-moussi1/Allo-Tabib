@@ -52,12 +52,17 @@ Le projet est organisé selon le modèle MVC (Model-View-Controller) en PHP avec
 4. Ouvrir `http://localhost/Allo-Tabib/public/`.
 
 
-
+admin
 admin@alloTabib.com
 Admin1234
 
-mdp comptes : password123
+docteur :
+test@doctor.com
+12345678
 
+patient :
+test@test.com
+12345678
 
 ## 📁 Schéma de la structure des dossiers et fichiers
 
